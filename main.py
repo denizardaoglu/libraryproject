@@ -37,10 +37,36 @@ class Library:
         with open(self.filename, 'w') as f:
             json.dump([book.to_dict() for book in self.books], f, indent=4) 
 
-    def add_book(self, book):
-        self.books.append(book)
-        self.save_books()
-        print(f"Successfully added: {book}")
+    def add_book_by_isbn(self, isbn):
+        url = f"https://openlibrary.org/isbn/{isbn}.json"
+        try:
+            response = httpx.get(url, follow_redirects=True)
+            response.raise_for_status()
+
+            data = response.json()
+            title = data.get("title", "No Title Available")
+            
+            authors_data = data.get("authors", [])
+            authors = [author.get("key").split('/')[-1] for author in authors_data]
+            
+            if not authors:
+                authors = ["No Author Available"]
+
+            new_book = Book(title, ", ".join(authors), isbn)
+            self.books.append(new_book)
+            self.save_books()
+            print(f"\nSuccessfully added: {new_book}")
+            return new_book
+
+        except httpx.HTTPStatusError as e:
+            if e.response.status_code == 404:
+                print(f"\nError: Book with ISBN {isbn} not found.")
+            else:
+                print(f"\nError: API request failed. Status Code: {e.response.status_code}")
+            return None
+        except Exception as e:
+            print(f"\nAn unexpected error occurred: {e}")
+            return None
             
     def remove_book(self, isbn):
         initial_count = len(self.books)
@@ -68,12 +94,13 @@ class Library:
                 return book
         return None
 
+
 def main():
     library = Library()
 
     while True:
         print("\n--- Library Management System ---")
-        print("1. Add Book")
+        print("1. Add Book (by ISBN)")
         print("2. Delete Book")
         print("3. List All Books")
         print("4. Find a Book")
@@ -82,11 +109,8 @@ def main():
         choice = input("Your choice (1-5): ")
 
         if choice == '1':
-            title = input("Enter book title: ")
-            author = input("Enter author name: ")
-            isbn = input("Enter ISBN: ")
-            new_book = Book(title, author, isbn)
-            library.add_book(new_book)
+            isbn = input("Enter the ISBN of the book to add: ")
+            library.add_book_by_isbn(isbn)
         elif choice == '2':
             isbn = input("Enter the ISBN of the book to delete: ")
             library.remove_book(isbn)
@@ -107,6 +131,8 @@ def main():
 
 if __name__ == "__main__":
     main()
+    
+    
 
 
 
