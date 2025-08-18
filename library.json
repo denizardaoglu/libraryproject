@@ -23,5 +23,15 @@
         "title": "The Hobbit",
         "author": "No Author Available",
         "isbn": "978-0547928227"
+    },
+    {
+        "title": "Harry Potter e la pietra filosofale",
+        "author": "OL23919A",
+        "isbn": "9788869183157"
+    },
+    {
+        "title": "Dune",
+        "author": "OL79034A",
+        "isbn": "9780441013593"
     }
 ]
